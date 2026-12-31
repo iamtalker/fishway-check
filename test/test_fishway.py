@@ -49,6 +49,16 @@ class Fishway(unittest.TestCase):
         self.assertIn(f"{n}건 중 {self.s['턱이나 쌓임']}건({self.s['턱이나 쌓임'] / n:.0%})", text)
         self.assertIn(f"{self.s['어도']:,}개", text)
 
+    def test_two_periods(self):
+        text = [(ROOT / f).read_text(encoding='utf-8') for f in ('README.md', 'index.html')]
+        for a, b in ((2014, 2020), (2021, 2025)):
+            s = [r for r in self.notes if r['입구 턱'] != '' and a <= int(r['개보수 년도']) <= b]
+            steep = sum(r['비탈이 가파름'] == '1' for r in s)
+            step = sum('1' in (r['입구 턱'], r['출구 턱'], r['흙과 자갈이 쌓임']) for r in s)
+            for t in text:
+                self.assertIn(f"{a}~{b}년 {len(s)}건 중 {steep}건({steep / len(s):.0%})", t)
+                self.assertIn(f"{'앞' if a == 2014 else '뒤'} 시기 {step / len(s):.0%}", t)
+
     def test_places(self):
         ways = json.loads((ROOT / 'data/fishways.json').read_text(encoding='utf-8'))
         self.assertEqual(len(ways), self.s['어도'])
