@@ -112,6 +112,8 @@ fetch('data/fishways.json').then(r => { if (!r.ok) throw 0; return r.json(); }).
   ways = d;
   $('sido').innerHTML = options(ways.map(w => w[SIDO]), '시도');
   $('sigun').innerHTML = options([], '시군구 전체');
+  const [a, b] = decodeURIComponent(location.hash.slice(1)).split(' '); // 모음 페이지에서 '#경상북도 의성군'처럼 시군을 넘겨받는다
+  if (ways.some(w => w[SIDO] === a)) { $('sido').value = a; $('sido').onchange(); $('sigun').value = ways.some(w => w[SIDO] === a && w[SIGUN] === b) ? b : ''; }
   draw();
 }).catch(() => { $('count').textContent = '목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'; });
 </script>
